@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="athanora">
+<meta name="description" content="athanora: daftar pantau, chart, berita, dan orderflow untuk trader.">
+<title>athanora</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-v="pantau">
+
+<header class="top">
+  <span class="brand">athanora</span>
+  <button class="symbtn" id="symBtn" aria-haspopup="dialog" aria-label="Ganti simbol"><b id="symName">BTCUSDT</b><small id="symSrc">Futures</small></button>
+  <span class="conn connecting" id="conn" role="status"><i></i><em>Menyambung</em></span>
+</header>
+
+<main>
+  <section class="view on" id="v-pantau" aria-label="Daftar Pantau">
+    <h1 class="h">Daftar Pantau</h1>
+    <div id="list"></div>
+  </section>
+
+  <section class="view" id="v-jelajah" aria-label="Jelajahi">
+    <h1 class="h">Jelajahi</h1>
+    <div class="seg2" id="exMode"><button class="on" data-m="berita">Berita</button><button data-m="kalender">Kalender</button></div>
+    <div class="chips" id="exChips"></div>
+    <div id="exBody"></div>
+  </section>
+
+  <section class="view" id="v-flow" aria-label="Orderflow">
+    <div class="quote">
+      <div><small>Harga terakhir</small><strong id="px" class="num">—</strong></div>
+      <dl>
+        <div><dt>Spread</dt><dd id="sp" class="num">—</dd></div>
+        <div><dt>Book ±10</dt><dd id="im" class="num">—</dd></div>
+        <div><dt>CVD</dt><dd id="cd" class="num">—</dd></div>
+      </dl>
+    </div>
+    <div class="seg" role="tablist" aria-label="Tampilan orderflow">
+      <button class="on" data-t="ladder" role="tab" aria-selected="true">Ladder</button>
+      <button data-t="fp" role="tab" aria-selected="false">Footprint</button>
+      <button data-t="prof" role="tab" aria-selected="false">Profil</button>
+      <button data-t="heat" role="tab" aria-selected="false">Heatmap</button>
+    </div>
+    <div class="stage"><canvas id="cv" aria-label="Grafik orderflow"></canvas></div>
+  </section>
+</main>
+
+<nav class="tabbar" aria-label="Navigasi utama">
+  <button class="tb on" data-v="pantau" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-3.5L7 20z"/></svg><span>Daftar Pantau</span></button>
+  <button class="tb" data-v="jelajah"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Jelajahi</span></button>
+  <button class="tb" data-v="flow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M4 10h14M4 14h7M4 18h12"/></svg><span>Orderflow</span></button>
+</nav>
+
+<section class="chartv" id="v-chart" hidden aria-label="Chart">
+  <div class="ch-top">
+    <button class="rb" id="chBack" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="ch-t"><b id="chSym"></b><small id="chDesc"></small></div>
+    <div class="ch-p num" id="chPx"></div>
+  </div>
+  <div class="ch-tf" id="chTf"><button data-tf="1m">1m</button><button data-tf="5m">5m</button><button data-tf="15m">15m</button><button data-tf="1h">1h</button><button data-tf="4h">4h</button><button data-tf="1d">1D</button><button data-tf="1w">1W</button></div>
+  <div class="ch-stage"><canvas id="chart" aria-label="Chart candlestick"></canvas></div>
+  <div class="ch-bar"><span class="cap num" id="chCap"></span><button class="cap" id="chOf">Buka orderflow</button></div>
+</section>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-label="Pilih simbol"></div>
+
+<script src="app.js"></script>
+<script src="explore.js"></script>
+</body>
+</html>
