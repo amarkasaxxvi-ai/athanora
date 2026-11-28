@@ -1,6 +1,6 @@
 'use strict';
 /* athanora v0.2: Daftar Pantau, chart candlestick, Jelajahi (berita + kalender). Memakai helper dari app.js. */
-const API=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+const API=u=>fetch(u).then(r=>{if(!r.ok){const e=new Error(r.status);e.code=r.status;throw e}return r.json()});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const TFM={'1m':6e4,'5m':3e5,'15m':9e5,'1h':36e5,'4h':144e5,'1d':864e5,'1w':6048e5};
 const TFL={'1m':'1m','5m':'5m','15m':'15m','1h':'1h','4h':'4h','1d':'1D','1w':'1W'};
@@ -27,7 +27,7 @@ const WL=[
   {id:'PAXGUSDT',n:'PAXGUSDT',d:'PAX Gold/TetherUS (Spot)',s:'s',dp:2}
 ];
 const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
-$('#list').innerHTML=WL.map((w,i)=>w.h?`<h2 class="sec">${w.h}</h2>`:`<button class="wr" data-i="${i}"><span class="ic" style="background:hsl(${hue(w.n)} 36% 32%)">${w.n.slice(0,2)}</span><span class="nm"><b>${w.n}</b><small>${w.d}</small></span><span class="pr"><b id="p${i}" class="num">—</b><small id="c${i}" class="num">—</small></span></button>`).join('');
+$('#list').innerHTML=WL.map((w,i)=>w.h?`<h2 class="sec">${w.h}</h2>`:`<button class="wr" data-i="${i}"><span class="ic">${w.n.slice(0,2)}</span><span class="nm"><b>${w.n}</b><small>${w.d}</small></span><span class="pr"><b id="p${i}" class="num">—</b><small id="c${i}" class="num">—</small></span></button>`).join('');
 $('#list').onclick=e=>{const b=e.target.closest('.wr');if(b)openChart(WL[+b.dataset.i])};
 
 const got={};
@@ -36,11 +36,12 @@ function paint(i,p,pv){
   $('#p'+i).textContent=nf(p,w.dp);
   e.textContent=(u?'+':'')+nf(d,w.dp)+'  '+(u?'+':'')+(d/pv*100).toFixed(2)+'%';e.className='num '+(u?'up':'dn');
 }
-const miss=i=>{if(!got[i])$('#c'+i).textContent='Tidak tersedia'};
+const miss=(i,c)=>{if(!got[i])$('#c'+i).textContent=c===404?'Folder api belum ter-deploy':'Tidak tersedia'};
 WL.forEach((w,i)=>{
   if(w.h||w.s==='y')return;
   sock(HOST[w.s].ws+w.id.toLowerCase()+'@miniTicker',m=>{const d=m.data;if(d&&d.c)paint(i,+d.c,+d.o)},()=>{});
-  setTimeout(()=>miss(i),10000);
+  const poll=async()=>{try{const t=await API(HOST[w.s].rest+'ticker/24hr?symbol='+w.id);paint(i,+t.lastPrice,+t.openPrice)}catch(_){miss(i)}};
+  setTimeout(()=>{if(!got[i]){poll();setInterval(()=>{if(!document.hidden)poll()},5000)}},6000);
 });
 async function pollY(){
   if(document.hidden)return;
@@ -49,7 +50,7 @@ async function pollY(){
     try{
       const{c,meta}=yf(await API('/api/market?symbol='+encodeURIComponent(w.id)+'&interval=1d&range=5d')),cl=c.map(k=>k.c);
       paint(i,meta.regularMarketPrice||cl[cl.length-1],cl.length>1?cl[cl.length-2]:meta.chartPreviousClose);
-    }catch(_){miss(i)}
+    }catch(e){miss(i,e.code)}
   }));
 }
 pollY();setInterval(pollY,20000);
@@ -86,7 +87,7 @@ async function loadChart(){
       },()=>{});
     }
     if(!CH.d.length)throw new Error('kosong');
-  }catch(_){if(w===CH.w&&tf===CH.tf)CH.err='Data chart tidak bisa dimuat. Ketuk timeframe untuk mencoba lagi.'}
+  }catch(e){if(w===CH.w&&tf===CH.tf)CH.err=e.code===404?'Folder api belum ter-deploy di Vercel.':'Data chart tidak bisa dimuat. Ketuk timeframe untuk mencoba lagi.'}
   CH.dirty=1;
 }
 function drawChart(){
@@ -96,7 +97,7 @@ function drawChart(){
   const x=cvc.getContext('2d');x.setTransform(dr,0,0,dr,0,0);x.fillStyle='#fff';x.fillRect(0,0,W,H);x.textBaseline='middle';
   const D=CH.d,dp=CH.w.dp;
   if(!D.length){x.fillStyle='#787b86';x.font='13px '+SANS;x.textAlign='center';x.fillText(CH.err||'Memuat chart…',W/2,H/2);return}
-  const ax=58,bh=24,pw=W-ax,ph=H-bh,cw=pw/CH.n,right=D.length+6-CH.off;
+  x.font='11px '+MONO;const ax=CH.ax=Math.max(58,Math.ceil(x.measureText(nf(D[D.length-1].c*1.01,dp)).width)+16),bh=24,pw=W-ax,ph=H-bh,cw=pw/CH.n,right=D.length+6-CH.off;
   const i0=Math.max(0,Math.floor(right-CH.n)),i1=Math.min(D.length-1,Math.ceil(right));
   let hi=-1e18,lo=1e18;
   for(let i=i0;i<=i1;i++){if(D[i].h>hi)hi=D[i].h;if(D[i].l<lo)lo=D[i].l}
@@ -147,7 +148,7 @@ const PT=new Map();
 cvc.onpointerdown=e=>{cvc.setPointerCapture(e.pointerId);PT.set(e.pointerId,{x:e.clientX,x0:e.clientX,mv:0})};
 cvc.onpointermove=e=>{
   const p=PT.get(e.pointerId);if(!p)return;
-  const cw=(cvc.getBoundingClientRect().width-58)/CH.n;
+  const cw=(cvc.getBoundingClientRect().width-(CH.ax||58))/CH.n;
   if(PT.size===2){
     const[a,b]=[...PT.values()],d0=Math.abs(a.x-b.x);p.x=e.clientX;
     const d1=Math.abs(a.x-b.x);if(d0>12&&d1>12)CH.n=Math.min(400,Math.max(15,CH.n*d0/d1));
@@ -192,7 +193,7 @@ async function exLoad(){
       });
       body.innerHTML=h||'<p class="msg">Tidak ada event dengan filter ini.</p>';
     }
-  }catch(_){body.innerHTML='<p class="msg">Data tidak bisa dimuat. Periksa koneksi, lalu <button class="lnk" id="exRetry">coba lagi</button>.</p>'}
+  }catch(e){body.innerHTML='<p class="msg">'+(e.code===404?'Fungsi server /api belum ter-deploy. Upload folder api bersama file lain, lalu deploy ulang.':'Data tidak bisa dimuat'+(e.code?' (kode '+e.code+')':'')+'. Periksa koneksi.')+' <button class="lnk" id="exRetry">Coba lagi</button></p>'}
 }
 $('#exMode').onclick=e=>{const b=e.target.closest('button');if(b){EX.m=b.dataset.m;exLoad()}};
 $('#exChips').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(EX.m==='berita')EX.t=b.dataset.k;else EX.imp=b.dataset.k==='Penting'?1:0;exLoad()};
