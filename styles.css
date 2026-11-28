@@ -7,7 +7,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg);color:var(--tx);font:15px/1.4 var(--ui);-webkit-text-size-adjust:100%}
-body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100dvh;overflow:hidden;overscroll-behavior:none;-webkit-font-smoothing:antialiased}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;overscroll-behavior:none;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible{outline:2px solid var(--tx);outline-offset:-2px}
 .num{font-family:var(--num);font-variant-numeric:tabular-nums}
@@ -25,7 +25,7 @@ button:focus-visible{outline:2px solid var(--tx);outline-offset:-2px}
 .conn.live i{background:var(--up)}.conn.connecting i{background:var(--acc)}.conn.offline i{background:var(--dn)}
 
 /* views */
-main{position:relative;min-height:0}
+main{position:relative;flex:1 1 0;min-height:0}
 .view{position:absolute;inset:0;display:none;overflow:auto;-webkit-overflow-scrolling:touch}
 .view.on{display:block}
 #v-flow.on{display:grid;grid-template-rows:auto auto minmax(0,1fr);overflow:hidden}
@@ -131,3 +131,6 @@ body[data-v=flow] .top{display:flex}
 .ch-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .ch-bar{display:flex;gap:10px;padding:10px 12px calc(env(safe-area-inset-bottom) + 10px)}
 .cap{display:flex;align-items:center;height:48px;padding:0 18px;border:1px solid #2a2c31;border-radius:24px;background:var(--s1);font-size:14px;font-weight:600}
+.ic{background:var(--s2);color:var(--mu);border:1px solid var(--line)}
+.pr small.up{color:var(--up)}.pr small.dn{color:var(--dn)}
+.lnk{font-weight:600}
